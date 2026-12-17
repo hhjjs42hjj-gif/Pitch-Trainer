@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pitch Lab — Ear Training</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pitch Lab — Ear Training</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c64d1"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#172638;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:auto;padding:20px}h1{margin:0;font-size:2rem}p{color:#536579}.panel{background:white;border:1px solid #dfe6ef;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 4px 18px #17263809}.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}label{display:block;font-weight:650;font-size:.9rem;margin-bottom:8px}select,button{font:inherit}select{width:100%;padding:9px;border-radius:9px;border:1px solid #cbd5e1;background:white}.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-weight:450}button{border:0;background:#1c64d1;color:white;border-radius:10px;padding:11px 17px;cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#e8eff9;color:#1c4f8e}.buttons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.stats{display:flex;gap:22px;flex-wrap:wrap;font-size:.9rem;color:#4b6077}.stats b{color:#162c49}svg{display:block;width:100%;height:auto;touch-action:manipulation}.staff-wrap{overflow:hidden;background:#fcfdff;border-radius:12px;border:1px solid #e2e8f0}.feedback{min-height:48px;margin:12px 0;font-weight:650}.correct{color:#138044}.wrong{color:#b04435}.hint{font-size:.87rem;color:#62738b}#answerNotes{font-weight:450}.small{font-size:.85rem} .pill{background:#edf3ff;padding:6px 10px;border-radius:30px;color:#315582;font-size:.85rem} @media(max-width:520px){main{padding:12px}.panel{padding:14px}.buttons button{flex:1}}
 </style><style>
 .level-tabs{display:flex;gap:10px;margin-top:18px}.level-tabs button{flex:1}.level-tabs .inactive{background:#e8eff9;color:#1c4f8e}
@@ -36,7 +36,7 @@ button{padding:12px 10px}
 .med-note{font-size:3.2rem}
 .chord-name{font-size:2.3rem}
 }
-</style></head><body><main><header><h1>♫ Pitch Lab</h1><p>Choose an exercise or meditation mode below. Customize the sound and note duration for ear training.</p></header><section class="panel" style="margin-top:12px"><div class="settings"><div><label for="instrumentSound">Instrument Sound · All Levels</label><select id="instrumentSound"><option value="sine">Pure sine wave</option><option value="synth">Smooth synth</option><option value="piano">Sampled grand piano</option><option value="strings">Sampled strings</option></select></div><div><label for="noteLength">Note duration</label><select id="noteLength"><option value="short">Short · 0.4 seconds</option><option value="normal" selected>Normal · 0.8 seconds</option><option value="sustain">Sustained · 3 seconds</option></select></div><div><label for="overlapNotes">Sequential note behavior</label><select id="overlapNotes"><option value="separate">Separate · notes release before next</option><option value="overlap">Overlapping · notes sustain together</option></select></div><div><label>Audio sample status</label><p id="sampleStatus" class="hint" aria-live="polite">Sine and synth work offline. Piano and strings load samples on first use.</p></div></div></section><section class="panel" id="levelMenu"><label for="levelSelect">Choose a training level or meditation</label><select id="levelSelect" aria-label="Choose a training level or meditation"><option value="interval">Level 1 — Intervals (two notes)</option><option value="chord">Level 2 — Pitch against a major chord</option><option value="meditation">Meditation — Sustained pitch &amp; Drone + Melody</option></select><p class="hint" id="levelDescription">Identify two notes and their interval on the staff.</p></section><div class="level-tabs" role="group" aria-label="Training level"><button id="intervalTab">Level 1 · Intervals</button><button id="chordTab" class="inactive">Level 2 · Chord pitch</button><button id="medTab" class="inactive">Meditation</button></div><div id="intervalLevel"><section class="panel settings"><div><label>Intervals</label><div class="checks"><label><input type="checkbox" class="int" value="3" checked> 3rds</label><label><input type="checkbox" class="int" value="4" checked> 4ths</label><label><input type="checkbox" class="int" value="5" checked> 5ths</label></div></div><div><label for="playback">Playback</label><select id="playback"><option value="melodic">Sequential</option><option value="harmonic">Together</option><option value="mixed">Random mix</option></select></div><div><label for="clef">Clef</label><select id="clef"><option value="treble">Treble</option><option value="bass">Bass</option><option value="mixed">Random treble/bass</option></select></div><div><label for="difficulty">Pitches</label><select id="difficulty"><option value="natural">Natural notes</option><option value="chromatic">Chromatic (sharps)</option></select></div><div><label for="count">Session length</label><select id="count"><option>10</option><option selected>20</option><option>50</option></select></div></section><section class="panel"><div class="stats"><span>Question <b id="qnum">0 / 20</b></span><span>Exact notes <b id="exact">0%</b></span><span>Interval <b id="intscore">0%</b></span><span>Streak <b id="streak">0</b></span></div><div class="buttons" style="margin-top:18px"><button id="start">Start session</button><button class="secondary" id="replay" disabled>▶ Replay</button><span class="pill" id="modeText">Ready</span></div><p class="hint">Tap the staff to place note 1 and note 2. Tap a placed note to select it, then tap a new position. In chromatic mode, use ♯ to sharpen the selected note.</p><div class="staff-wrap"><svg id="staff" viewBox="0 0 700 280" role="img" aria-label="Interactive musical staff. Click to place notes."><g id="lines"></g><g id="notes"></g><g id="overlay"></g></svg></div><div class="buttons" style="margin-top:12px"><button class="secondary" id="sharp" disabled>♯ Toggle sharp</button><button class="secondary" id="clear" disabled>Clear notes</button><button id="check" disabled>Check answer</button><button id="next" disabled style="display:none">Next question →</button></div><div class="feedback" id="feedback" aria-live="polite"></div><div id="answerNotes" class="small"></div></section><p class="small">Audio is generated in your browser. Use headphones for clearer pitch identification. This exercise grades absolute pitches separately from interval quality.</p></div>
+</style><style>.offline-controls{margin-top:18px;padding-top:16px;border-top:1px solid #dfe6ef}.offline-controls progress{width:100%;height:14px;display:block;margin-top:12px;accent-color:#1c64d1}.offline-controls button{width:100%}.offline-controls p{margin:8px 0}.offline-controls a{color:#1c4f8e}</style></head><body><main><header><h1>♫ Pitch Lab</h1><p>Choose an exercise or meditation mode below. Customize the sound and note duration for ear training.</p></header><section class="panel" style="margin-top:12px"><div class="settings"><div><label for="instrumentSound">Instrument Sound · All Levels</label><select id="instrumentSound"><option value="sine">Pure sine wave</option><option value="synth">Smooth synth</option><option value="piano">Sampled grand piano</option><option value="strings">Sampled strings</option></select></div><div><label for="noteLength">Note duration</label><select id="noteLength"><option value="short">Short · 0.4 seconds</option><option value="normal" selected>Normal · 0.8 seconds</option><option value="sustain">Sustained · 3 seconds</option></select></div><div><label for="overlapNotes">Sequential note behavior</label><select id="overlapNotes"><option value="separate">Separate · notes release before next</option><option value="overlap">Overlapping · notes sustain together</option></select></div><div><label>Audio sample status</label><p id="sampleStatus" class="hint" aria-live="polite">Sine and synth are built in. Piano and strings use downloadable samples.</p></div></div><div class="offline-controls"><button type="button" id="downloadInstruments" disabled>Download Offline Instruments</button><progress id="offlineProgress" max="10" value="0" aria-label="Offline instrument download progress"></progress><p id="offlineStatus" class="hint" role="status" aria-live="polite">Checking offline readiness…</p><p class="small">Download once on Wi-Fi and keep the app's website data. Samples: <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener">Musyng Kite / MIDI.js Soundfonts</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>).</p></div></section><section class="panel" id="levelMenu"><label for="levelSelect">Choose a training level or meditation</label><select id="levelSelect" aria-label="Choose a training level or meditation"><option value="interval">Level 1 — Intervals (two notes)</option><option value="chord">Level 2 — Pitch against a major chord</option><option value="meditation">Meditation — Sustained pitch &amp; Drone + Melody</option></select><p class="hint" id="levelDescription">Identify two notes and their interval on the staff.</p></section><div class="level-tabs" role="group" aria-label="Training level"><button id="intervalTab">Level 1 · Intervals</button><button id="chordTab" class="inactive">Level 2 · Chord pitch</button><button id="medTab" class="inactive">Meditation</button></div><div id="intervalLevel"><section class="panel settings"><div><label>Intervals</label><div class="checks"><label><input type="checkbox" class="int" value="3" checked> 3rds</label><label><input type="checkbox" class="int" value="4" checked> 4ths</label><label><input type="checkbox" class="int" value="5" checked> 5ths</label></div></div><div><label for="playback">Playback</label><select id="playback"><option value="melodic">Sequential</option><option value="harmonic">Together</option><option value="mixed">Random mix</option></select></div><div><label for="clef">Clef</label><select id="clef"><option value="treble">Treble</option><option value="bass">Bass</option><option value="mixed">Random treble/bass</option></select></div><div><label for="difficulty">Pitches</label><select id="difficulty"><option value="natural">Natural notes</option><option value="chromatic">Chromatic (sharps)</option></select></div><div><label for="count">Session length</label><select id="count"><option>10</option><option selected>20</option><option>50</option></select></div></section><section class="panel"><div class="stats"><span>Question <b id="qnum">0 / 20</b></span><span>Exact notes <b id="exact">0%</b></span><span>Interval <b id="intscore">0%</b></span><span>Streak <b id="streak">0</b></span></div><div class="buttons" style="margin-top:18px"><button id="start">Start session</button><button class="secondary" id="replay" disabled>▶ Replay</button><span class="pill" id="modeText">Ready</span></div><p class="hint">Tap the staff to place note 1 and note 2. Tap a placed note to select it, then tap a new position. In chromatic mode, use ♯ to sharpen the selected note.</p><div class="staff-wrap"><svg id="staff" viewBox="0 0 700 280" role="img" aria-label="Interactive musical staff. Click to place notes."><g id="lines"></g><g id="notes"></g><g id="overlay"></g></svg></div><div class="buttons" style="margin-top:12px"><button class="secondary" id="sharp" disabled>♯ Toggle sharp</button><button class="secondary" id="clear" disabled>Clear notes</button><button id="check" disabled>Check answer</button><button id="next" disabled style="display:none">Next question →</button></div><div class="feedback" id="feedback" aria-live="polite"></div><div id="answerNotes" class="small"></div></section><p class="small">Audio is generated in your browser. Use headphones for clearer pitch identification. This exercise grades absolute pitches separately from interval quality.</p></div>
 <section id="chordLevel" class="panel" hidden>
 <h2>Level 2 · Identify a pitch against a major chord</h2>
 <p>Listen to the named major triad, then identify the single pitch played against it. All 12 pitches are possible.</p>
@@ -67,8 +67,86 @@ button{padding:12px 10px}
 <p id="melStatus" class="hint" aria-live="polite">Choose a melody note. The drone pitch is selected above.</p>
 </div>
 </section></main><script>
+window.PitchOffline=(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const sampleCache='pitch-trainer-samples-v1', appCache='pitch-trainer-app-v1';
+const root=new URL('./',location.href);
+const banks={piano:'acoustic_grand_piano-mp3',strings:'string_ensemble_1-mp3'};
+const files=Object.values(banks).flatMap(bank=>[2,3,4,5,6].map(o=>new URL('samples/v1/'+bank+'/C'+o+'.mp3',root).href));
+const supported='caches' in window && 'serviceWorker' in navigator;
+let busy=false, registrationError=false, checkId=0;
+const button=$('downloadInstruments'),progress=$('offlineProgress'),status=$('offlineStatus');
+function valid(response){return response?.ok && !/text\/html/i.test(response.headers.get('content-type')||'')}
+async function count(cache){const results=await Promise.all(files.map(url=>cache.match(url)));return results.filter(valid).length}
+function show(n,message){progress.value=n;status.textContent=message}
+async function refresh(){
+ if(busy)return;
+ const id=++checkId;
+ if(!supported){button.disabled=true;show(0,'Offline storage is unavailable in this browser. Try Safari or Chrome.');return}
+ try{
+  const cache=await caches.open(sampleCache),n=await count(cache);
+  const app=await caches.open(appCache),html=await app.match(new URL('index.html',root).href),manifest=await app.match(new URL('manifest.webmanifest',root).href);
+  const shell=!!navigator.serviceWorker.controller && !!html?.ok && !!manifest?.ok;
+  if(id!==checkId||busy)return;
+  button.disabled=n===files.length||!navigator.onLine;
+  button.textContent=n===files.length?'✓ Instruments downloaded':'Download Offline Instruments';
+  const prefix=n+' of '+files.length+' samples saved. ';
+  if(shell&&n===files.length)show(n,'✓ Ready offline — app, piano, strings, sine and synth.');
+  else if(registrationError)show(n,prefix+'App offline setup failed. Reload online to retry.');
+  else if(!shell)show(n,prefix+'Preparing offline app… Keep this page open online.');
+  else if(!navigator.onLine)show(n,prefix+'App and built-in tones ready offline. Reconnect to finish downloading instruments.');
+  else show(n,prefix+'App and built-in tones ready offline. Download piano and strings for offline use.');
+ }catch(e){if(id!==checkId||busy)return;button.disabled=true;show(0,'Offline storage unavailable. Check browser storage settings and reload.')}
+}
+async function sampleResponse(url){
+ let cache;
+ try{if('caches' in window){cache=await caches.open(sampleCache);const response=await cache.match(url);if(valid(response))return response}}catch(e){}
+ const response=await fetch(url);
+ if(!valid(response))throw Error('Sample unavailable (HTTP '+response.status+')');
+ // Playback still works when caching is unavailable or storage is full.
+ if(cache){try{await cache.put(url,response.clone());void refresh()}catch(e){}}
+ return response;
+}
+async function download(){
+ if(busy||!supported||!navigator.onLine)return;
+ busy=true;++checkId;button.disabled=true;button.textContent='Downloading…';
+ let n=0,failed=0;
+ try{
+  // Persistence is best effort: iOS and other browsers may deny it.
+  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+  const cache=await caches.open(sampleCache);
+  n=await count(cache);show(n,'Downloading instruments… '+n+' of '+files.length+' samples saved.');
+  for(const url of files){
+   if(valid(await cache.match(url)))continue;
+   try{
+    const response=await fetch(url,{cache:'reload'});
+    if(!valid(response))throw Error('Sample download failed');
+    await cache.put(url,response);n++;
+    show(n,'Downloading instruments… '+n+' of '+files.length+' samples saved.');
+   }catch(e){failed++}
+  }
+  n=await count(cache);
+ }catch(e){failed++}
+ finally{
+  busy=false;await refresh();
+  if(failed&&n<files.length){show(n,n+' of '+files.length+' samples saved. Download incomplete — reconnect or free storage, then tap Download Offline Instruments to retry.')}
+ }
+}
+button.addEventListener('click',download);
+window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
+window.addEventListener('pageshow',refresh);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh()});
+if(supported){
+ navigator.serviceWorker.addEventListener('controllerchange',refresh);
+ navigator.serviceWorker.register(new URL('sw.js',root).href,{scope:root.href,updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(refresh).catch(()=>{registrationError=true;void refresh()});
+}
+void refresh();
+return {sampleResponse};
+})();
+</script><script>
 window.PitchSound=(()=>{
-const base='https://gleitz.github.io/midi-js-soundfonts/MusyngKite/';
+const base=new URL('samples/v1/',location.href).href;
 const banks={piano:'acoustic_grand_piano-mp3',strings:'string_ensemble_1-mp3'};
 const cache=new Map();let last=null;
 function kind(){return document.getElementById('instrumentSound')?.value||'sine'}
@@ -77,10 +155,10 @@ function overlap(){return document.getElementById('overlapNotes')?.value==='over
 function status(t){const e=document.getElementById('sampleStatus');if(e)e.textContent=t}
 function sampleMidi(midi){return Math.max(36,Math.min(84,Math.round((midi-12)/12)*12+12))}
 function noteName(midi){return 'C'+(Math.floor(midi/12)-1)}
-async function load(k,midi,ctx){const anchor=sampleMidi(midi),key=k+anchor;if(cache.has(key))return cache.get(key);const url=base+banks[k]+'/'+noteName(anchor)+'.mp3';status('Loading '+k+' sample '+noteName(anchor)+'…');const promise=fetch(url).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(a=>ctx.decodeAudioData(a)).then(b=>{status('Sampled '+k+' ready');return b}).catch(e=>{cache.delete(key);status('Sample unavailable. Check internet connection.');throw e});cache.set(key,promise);return promise}
+async function load(k,midi,ctx){const anchor=sampleMidi(midi),key=k+anchor;if(cache.has(key))return cache.get(key);const url=base+banks[k]+'/'+noteName(anchor)+'.mp3';status('Loading '+k+' sample '+noteName(anchor)+'…');const promise=window.PitchOffline.sampleResponse(url).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{status('Sampled '+k+' ready');return b}).catch(e=>{cache.delete(key);status('Sample unavailable; using smooth synth. Download offline instruments when connected.');throw e});cache.set(key,promise);return promise}
 function synth(ctx,midi,when,duration,dest,k){const freq=440*Math.pow(2,(midi-69)/12),t=Math.max(ctx.currentTime,when),dur=Math.max(.15,duration);const out=ctx.createGain();out.connect(dest||ctx.destination);const warm=k==='synth',partials=warm?[[1,.62],[2,.2],[3,.08]]:[[1,.85]];const attack=warm?.09:.025,release=warm?.28:.09;out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.35,t+attack);out.gain.setValueAtTime(.35,t+Math.max(attack+.01,dur-release));out.gain.exponentialRampToValueAtTime(.0001,t+dur);const sources=[];for(const [n,amp] of partials){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq*n;g.gain.value=amp;o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02);sources.push(o)}return {sources,output:out,stop(){const now=ctx.currentTime;out.gain.cancelScheduledValues(now);out.gain.setTargetAtTime(0,now,.07);sources.forEach(o=>{try{o.stop(now+.4)}catch(e){}})}}}
 async function play(ctx,midi,when,duration,dest,override){const k=override||kind();if(!banks[k])return synth(ctx,midi,when,duration,dest,k);try{const buffer=await load(k,midi,ctx),anchor=sampleMidi(midi),t=Math.max(ctx.currentTime+.015,when);const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.playbackRate.value=Math.pow(2,(midi-anchor)/12);source.connect(gain).connect(dest||ctx.destination);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.4,t+.03);const length=Math.max(.2,duration);gain.gain.setValueAtTime(.4,t+Math.max(.04,length-.15));gain.gain.linearRampToValueAtTime(.0001,t+length);source.start(t);source.stop(t+length+.03);return {sources:[source],output:gain,stop(){const now=ctx.currentTime;gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.06);try{source.stop(now+.35)}catch(e){}}}}catch(e){return synth(ctx,midi,when,duration,dest,'synth')}}
-document.addEventListener('change',e=>{if(e.target?.id==='instrumentSound'){status(banks[kind()]?'Sampled instruments need an internet connection on first use.':'Sine and synth are ready offline.');document.dispatchEvent(new Event('pitch-instrument-change'))}});
+document.addEventListener('change',e=>{if(e.target?.id==='instrumentSound'){status(banks[kind()]?'Sampled instrument selected. Download offline instruments for travel.':'Sine and synth are ready offline.');document.dispatchEvent(new Event('pitch-instrument-change'))}});
 return {play,kind,load,duration,overlap};
 })();
 </script><script>

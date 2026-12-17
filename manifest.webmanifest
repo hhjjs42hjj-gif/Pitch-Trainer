@@ -1,0 +1,10 @@
+{
+  "name": "Pitch Lab — Ear Training",
+  "short_name": "Pitch Lab",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1c64d1",
+  "description": "Offline pitch identification and meditation."
+}
