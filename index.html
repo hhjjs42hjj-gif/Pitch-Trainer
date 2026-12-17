@@ -91,7 +91,7 @@ $('chordNext').onclick=()=>{if(session.done>=session.total){$('chordFeedback').c
 </script><script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-let pitch=9,ctx=null,voices=[],master=null,playing=false;
+let pitch=9,ctx=null,voices=[],master=null,playing=false,medToken=0,medTimer=null;
 const pitches=$('medPitches');
 names.forEach((name,i)=>{let b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{pitch=i;render();if(playing)startTone()};pitches.append(b)});
 function render(){let octave=Number($('medOctave').value);$('medNote').textContent=names[pitch]+octave;pitches.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===pitch));$('medVolumeLabel').textContent=$('medVolume').value+'%'}
@@ -100,10 +100,11 @@ async function startTone(){try{ctx=ctx||new(window.AudioContext||window.webkitAu
 master=ctx.createGain();master.gain.setValueAtTime(0,t);master.gain.setTargetAtTime(Number($('medVolume').value)/100,t,.18);master.connect(ctx.destination);
 let k=window.PitchSound.kind();if(k==='sine'&&$('medWave').value==='warm')k='synth';
 const token=++medToken;playing=true;
-async function sustain(){if(token!==medToken||!playing)return;const v=await window.PitchSound.play(ctx,midi,ctx.currentTime+.05,6,master,k);if(token!==medToken){v.stop();return}voices.push(...v.sources);if(token===medToken&&playing)medTimer=setTimeout(sustain,5400)}
-sustain();
+if(k==='sine'||k==='synth'){const partials=k==='synth'?[[1,.65],[2,.18],[3,.07]]:[[1,.8]];for(const [harmonic,amp] of partials){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq*harmonic;g.gain.value=amp;o.connect(g).connect(master);o.start(t);voices.push(o)}}
+else {async function sustain(){if(token!==medToken||!playing)return;try{const v=await window.PitchSound.play(ctx,midi,ctx.currentTime+.05,6,master,k);if(token!==medToken){v.stop();return}voices=v.sources;if(playing)medTimer=setTimeout(sustain,5400)}catch(e){if(token===medToken){stop();$('medStatus').textContent='Audio error: '+e.message}}}sustain();}
+
 $('medStatus').textContent='Playing · '+Math.round(freq*10)/10+' Hz · '+k;$ ('medPlay').disabled=true;$('medStop').disabled=false
-}catch(e){$('medStatus').textContent='Audio could not start. Check browser permissions.'}}
+}catch(e){playing=false;$('medPlay').disabled=false;$('medStop').disabled=true;$('medStatus').textContent='Audio error: '+(e.message||e.name)}}
 function stop(){stopTone();playing=false;$('medStatus').textContent='Stopped';$('medPlay').disabled=false;$('medStop').disabled=true}
 $('medPlay').onclick=startTone;$('medStop').onclick=stop;
 $('medOctave').onchange=()=>{render();if(playing)startTone()};
