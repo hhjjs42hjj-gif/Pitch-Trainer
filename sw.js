@@ -1,6 +1,6 @@
 /* Pitch Trainer offline app shell. Bump this version with shell changes. */
 'use strict';
-const APP_CACHE='pitch-trainer-app-v1';
+const APP_CACHE='pitch-trainer-app-v2';
 const root=new URL(self.registration.scope);
 const index=new URL('index.html',root).href;
 const manifest=new URL('manifest.webmanifest',root).href;
@@ -37,6 +37,6 @@ self.addEventListener('fetch',event=>{
    }
   })());
  }else if(url.href===manifest){
-  event.respondWith((async()=>{const cache=await caches.open(APP_CACHE);return (await cache.match(manifest))||fetch(req)})());
+  event.respondWith((async()=>{const cache=await caches.open(APP_CACHE);const cached=await cache.match(manifest);if(cached)return cached;const res=await fetch(req);if(res.ok){try{await cache.put(manifest,res.clone())}catch(e){}}return res})());
  }
 });
